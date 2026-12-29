@@ -1,0 +1,14 @@
+/target
+/dashboard/target
+*.log
+
+# never commit live Hermes state or credentials
+.env
+auth.json
+config.yaml
+*.local
+backups/
+# tauri-build regenerates these on every compile
+dashboard/gen/
+COMMIT_MSG.txt
+PR_BODY.md

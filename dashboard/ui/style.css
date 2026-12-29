@@ -1,0 +1,586 @@
+/* dark navy theme: midnight navy canvas, steel text, muted cyan accents.
+   No white surfaces, no pink. Keeps the same weight of border and radii as
+   Hermes, but matches the active dark desktop theme. */
+
+:root {
+  color-scheme: dark;
+  --bg: #05080d;
+  --bg-sidebar: #03060a;
+  --card: #0a0e14;
+  --elevated: #0c1420;
+  --text: #a8bac8;
+  --text-2: #8fa3b4;
+  --text-3: #6f8494;
+  --border: #1c2836;
+  --border-strong: #2a4050;
+  --accent: #22c7d8;
+  --ok: #7fb34a;
+  --fail: #d9533f;
+  --warn: #c9a548;
+  --radius: 12px;
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* A column, not a grid: the rails come and go (`hidden`), so numbered row tracks gave
+   the spare height to whichever row landed on `1fr`, and an implicit auto column grew
+   to fit the longest unwrapped line, pushing the log and the clock off the window. */
+body {
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(1100px 520px at 78% -10%, rgba(34,199,216,0.08), transparent 65%), var(--bg);
+  color: var(--text);
+  font: 13px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── bars ─────────────────────────────────────────────────────────────── */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+}
+
+.foot {
+  border-bottom: none;
+  border-top: 1px solid var(--border);
+  padding: 6px 16px;
+  font-size: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.mark {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.name {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.sep {
+  color: var(--text-3);
+}
+
+.run {
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.pin {
+  -webkit-app-region: no-drag;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text-2);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.pin:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.pin[aria-pressed="true"] {
+  color: #05080d;
+  background: var(--accent);
+  border-color: transparent;
+}
+
+/* ── stage rail ───────────────────────────────────────────────────────── */
+/* Its own row: sharing the header row clipped VERIFY off the right edge as soon
+   as the run id got long. Chips wrap instead of disappearing. */
+.railrow {
+  padding: 0 16px 9px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+}
+
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.stage {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.stage.done {
+  color: var(--ok);
+  border-color: color-mix(in srgb, var(--ok) 40%, transparent);
+}
+
+.stage.active {
+  color: #05080d;
+  background: var(--accent);
+  border-color: transparent;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+.stage.failed {
+  color: var(--fail);
+  border-color: color-mix(in srgb, var(--fail) 45%, transparent);
+}
+
+/* The updater's own rail: a second row, because the guard's five stages cannot
+   see inside `update`. `hidden` must beat display:flex. */
+.updaterrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 0;
+}
+
+.rail-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+  flex: none;
+}
+
+.unote {
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.unote.warn {
+  color: var(--warn);
+}
+
+.updaterrow[hidden] {
+  display: none;
+}
+
+/* The OpenCode overseer reading, under the updater rail. */
+.harnessrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 0;
+}
+.harnessrow[hidden] {
+  display: none;
+}
+.hstate {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--warn);
+  white-space: nowrap;
+  flex: none;
+}
+.hstate.ok {
+  color: var(--ok);
+}
+.hstate.fail {
+  color: var(--fail);
+}
+.hstate.old {
+  color: var(--text-3);
+}
+.hnote {
+  font-size: 11px;
+  color: var(--text-3);
+  font-family: var(--mono);
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage.skipped {
+  color: var(--text-3);
+  border-style: dashed;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage.active {
+    animation: none;
+  }
+}
+
+/* ── panels ───────────────────────────────────────────────────────────── */
+.grid {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel > h2 {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+}
+
+.count {
+  color: var(--text-3);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* profiles */
+.plist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+}
+
+.plist li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  gap: 9px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.plist li:last-child {
+  border-bottom: none;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transform: translateY(-1px);
+}
+
+.dot.done {
+  background: var(--ok);
+}
+.dot.active {
+  background: var(--accent);
+}
+.dot.failed {
+  background: var(--fail);
+}
+
+.pname {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.pdetail {
+  color: var(--text-3);
+  font-size: 11px;
+  text-align: right;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* blockers */
+.blockers {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.blockers h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+.blockers ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blockers li {
+  color: var(--text-2);
+  font-size: 12px;
+  padding: 3px 0 3px 12px;
+  position: relative;
+}
+
+.blockers li::before {
+  content: "!";
+  position: absolute;
+  left: 0;
+  color: var(--warn);
+  font-weight: 700;
+}
+
+/* log */
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.filter {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
+.filter::placeholder {
+  color: var(--text-3);
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.log {
+  margin: 0;
+  flex: 1;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  user-select: text;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+
+.log .l-fail {
+  color: var(--fail);
+}
+.log .l-warn {
+  color: var(--warn);
+}
+.log .l-ok {
+  color: var(--ok);
+}
+.log .l-dim {
+  color: var(--text-3);
+}
+
+.log .empty {
+  color: var(--text-3);
+}
+
+/* footer */
+.verdict {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.verdict.running {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.verdict.pass {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+}
+
+.verdict.fail {
+  color: var(--fail);
+  background: color-mix(in srgb, var(--fail) 16%, transparent);
+}
+
+/* Stale / finished-without-a-code: neither PASS nor FAIL is honest here. */
+.verdict.warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+/* A run that was RUNNING and just reached a verdict is news. */
+.verdict.flash {
+  animation: flash 0.9s ease-out 2;
+}
+
+@keyframes flash {
+  0%,
+  100% {
+    transform: none;
+    filter: none;
+  }
+  50% {
+    transform: scale(1.12);
+    filter: brightness(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict.flash {
+    animation: none;
+  }
+}
+
+.muted {
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* narrow window: stack the panes */
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    overflow: auto;
+  }
+  .logpane {
+    min-height: 220px;
+  }
+  /* The rails are the most important information: keep the updater note, but
+     let it wrap below its rail instead of eating the rail's width. */
+  .updaterrow #unote {
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .bar {
+    gap: 8px;
+    padding: 10px 10px;
+  }
+  .brand {
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .run {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 52vw;
+  }
+  .meta {
+    gap: 8px;
+    flex: none;
+  }
+  .railrow {
+    padding: 0 10px 8px;
+  }
+  .grid {
+    padding: 10px;
+    gap: 9px;
+  }
+  .foot {
+    flex-wrap: wrap;
+    row-gap: 3px;
+    padding: 6px 10px;
+  }
+  .foot .spacer {
+    display: none;
+  }
+}
