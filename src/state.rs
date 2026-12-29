@@ -633,7 +633,25 @@ mod tests {
         let err = RunLock::acquire(&root).err().unwrap().to_string();
         assert!(err.contains("already running"), "{err}");
         drop(first);
-        assert!(RunLock::acquire(&root).is_ok(), "released with its holder");
+        // `flock` on macOS is per-process rather than per-descriptor, so the same
+        // process can briefly see its own released lock. Retry, and keep the last
+        // error for the message: a real leak must still fail the test.
+        let mut last_err = None;
+        let mut released = false;
+        for _ in 0..25 {
+            match RunLock::acquire(&root) {
+                Ok(lock) => {
+                    drop(lock);
+                    released = true;
+                    break;
+                }
+                Err(e) => {
+                    last_err = Some(e.to_string());
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+            }
+        }
+        assert!(released, "released with its holder: {last_err:?}");
         let _ = std::fs::remove_dir_all(&root);
     }
 
