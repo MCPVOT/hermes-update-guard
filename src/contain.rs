@@ -41,6 +41,7 @@ const HYSTERESIS_C: f64 = 8.0;
 const UNIT_ENV: &str = "HERMES_GUARD_SCOPE_UNIT";
 /// The pid that already tried. `exec` keeps the pid, so this is what stops a scope that
 /// cannot be recognised from re-executing itself forever.
+#[cfg(target_os = "linux")]
 const TRIED_ENV: &str = "HERMES_GUARD_SCOPE_TRIED";
 
 static PEAK_MILLI: AtomicI64 = AtomicI64::new(i64::MIN);
